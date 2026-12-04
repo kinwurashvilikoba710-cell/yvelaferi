@@ -36,5 +36,82 @@ button{background:#1769aa;color:white;padding:15px;border:0;border-radius:10px;m
 <button onclick="alert('მალე დაემატება!')">განცხადების დამატება</button>
 </center>
 </main>
-</body>
+<div id="app">
+  <header>
+    <h1>🇬🇪 ყველაფერი ქართული</h1>
+    <p>ყველაფერი ერთ სივრცეში</p>
+  </header>
+
+  <nav>
+    <button onclick="showPage('home')">მთავარი</button>
+    <button onclick="showPage('add')">განცხადების დამატება</button>
+  </nav>
+
+  <main>
+    <section id="home">
+      <h2>მოძებნე რაც გჭირდება</h2>
+      <input id="search" placeholder="რას ეძებ?" oninput="renderAds()">
+      <div id="ads"></div>
+    </section>
+
+    <section id="add" style="display:none">
+      <h2>განცხადების დამატება</h2>
+      <input id="title" placeholder="სათაური">
+      <input id="price" type="number" placeholder="ფასი ₾">
+      <input id="phone" placeholder="ტელეფონი">
+      <textarea id="description" placeholder="აღწერა"></textarea>
+      <button onclick="addAd()">გამოქვეყნება</button>
+    </section>
+  </main>
+</div>
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f4f8}
+header{background:#123d70;color:white;text-align:center;padding:25px}
+nav{display:flex;justify-content:center;gap:10px;padding:15px;background:white}
+button{background:#1769aa;color:white;border:0;padding:13px;border-radius:8px}
+main{padding:15px}
+section{background:white;padding:18px;border-radius:12px;margin-bottom:15px}
+input,textarea{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+textarea{min-height:90px}
+.ad{padding:15px;border:1px solid #ddd;border-radius:10px;margin:10px 0}
+</style>
+
+<script>
+let ads=JSON.parse(localStorage.getItem('ads')||'[]');
+
+function showPage(page){
+document.getElementById('home').style.display=page==='home'?'block':'none';
+document.getElementById('add').style.display=page==='add'?'block':'none';
+}
+
+function addAd(){
+let title=document.getElementById('title').value;
+let price=document.getElementById('price').value;
+let phone=document.getElementById('phone').value;
+let description=document.getElementById('description').value;
+if(!title||!phone){alert('შეავსე სათაური და ტელეფონი');return;}
+ads.unshift({title,price,phone,description});
+localStorage.setItem('ads',JSON.stringify(ads));
+renderAds();
+showPage('home');
+}
+
+function renderAds(){
+let search=document.getElementById('search').value.toLowerCase();
+let filtered=ads.filter(a=>a.title.toLowerCase().includes(search));
+document.getElementById('ads').innerHTML=filtered.map(a=>`
+<div class="ad">
+<h3>${escapeHTML(a.title)}</h3>
+<p>${escapeHTML(a.description)}</p>
+<b>${escapeHTML(a.price||'შეთანხმებით')} ₾</b>
+<p>ტელ: ${escapeHTML(a.phone)}</p>
+</div>`).join('')||'<p>განცხადებები ჯერ არ არის.</p>';
+}
+
+function escapeHTML(v){
+return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+renderAds();
+</script> </body>
 </html>
